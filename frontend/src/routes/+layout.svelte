@@ -1,15 +1,20 @@
 <script lang="ts">
   import '../app.css';
+  import { page } from '$app/stores';
+  
+  // Reactive current path
+  $: currentPath = $page.url.pathname;
 </script>
 
 <div class="app">
   <header>
     <nav>
-      <a href="/">Chat</a>
-      <a href="/documents">Documents</a>
-      <a href="/search">Search</a>
+      <a href="/" class:active={currentPath === '/'}>Chat</a>
+      <a href="/documents" class:active={currentPath === '/documents'}>Documents</a>
+      <a href="/search" class:active={currentPath === '/search'}>Search</a>
+      <a href="/collections" class:active={currentPath === '/collections'}>Collections</a>
     </nav>
-    <h1>RAG Vector Database</h1>
+    <h1>RAG Document Search</h1>
   </header>
 
   <main>
@@ -35,7 +40,7 @@
 
   nav {
     display: flex;
-    gap: 1rem;
+    gap: 0.5rem;
   }
 
   nav a {
@@ -43,7 +48,7 @@
     text-decoration: none;
     padding: 0.5rem 1rem;
     border-radius: 4px;
-    transition: background 0.2s;
+    transition: all 0.2s;
   }
 
   nav a:hover {
@@ -51,16 +56,22 @@
     color: white;
   }
 
+  nav a.active {
+    background: rgba(99, 102, 241, 0.3);
+    color: white;
+  }
+
   h1 {
     font-size: 1.25rem;
     margin: 0;
     font-weight: 500;
+    margin-left: auto;
   }
 
   main {
     flex: 1;
     padding: 2rem;
-    max-width: 1200px;
+    max-width: 1400px;
     margin: 0 auto;
     width: 100%;
   }

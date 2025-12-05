@@ -34,6 +34,11 @@ button {
   transition: all 0.2s;
 }
 
+button:not(.tab-btn) {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
 button.primary {
   background: var(--accent);
   color: white;

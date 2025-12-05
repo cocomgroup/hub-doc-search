@@ -7,7 +7,7 @@ param(
 
 # Configuration
 $Region = if ($env:AWS_REGION) { $env:AWS_REGION } else { "us-east-1" }
-$StackName = "$Environment-infrastructure"
+$StackName = "$Environment"
 
 Write-Host "==========================================" -ForegroundColor Cyan
 Write-Host "Setting up RAG Application Infrastructure" -ForegroundColor Cyan
@@ -189,5 +189,5 @@ Write-Host "1. Run database migrations:" -ForegroundColor White
 Write-Host "   .\migrate.ps1 $Environment" -ForegroundColor Gray
 Write-Host ""
 Write-Host "2. Access the application at:" -ForegroundColor White
-Write-Host "   http://$AlbDns" -ForegroundColor Gray
+Write-Host "   $AlbDns" -ForegroundColor Gray
 Write-Host "==========================================" -ForegroundColor Green

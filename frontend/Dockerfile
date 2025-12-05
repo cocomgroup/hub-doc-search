@@ -15,26 +15,15 @@ COPY . .
 # Build for production
 RUN npm run build
 
-# Runtime stage
-FROM node:20-alpine
+# Runtime stage with nginx
+FROM nginx:alpine
 
-WORKDIR /app
+# Copy built static files
+COPY --from=builder /app/build /usr/share/nginx/html
 
-# Copy built application
-COPY --from=builder /app/build ./build
-COPY --from=builder /app/package*.json ./
-
-# Install production dependencies only
-RUN npm ci --omit=dev
-
-# Create non-root user
-RUN adduser -D -g '' appuser
-USER appuser
+# Copy nginx config
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 3000
 
-ENV NODE_ENV=production
-ENV PORT=3000
-ENV HOST=0.0.0.0
-
-CMD ["node", "build"]
+CMD ["nginx", "-g", "daemon off;"]
