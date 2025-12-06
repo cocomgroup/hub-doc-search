@@ -1,18 +1,27 @@
 <script lang="ts">
   import '../app.css';
   import { page } from '$app/stores';
-  
-  // Reactive current path
-  $: currentPath = $page.url.pathname;
 </script>
 
 <div class="app">
   <header>
     <nav>
-      <a href="/" class:active={currentPath === '/'}>Chat</a>
-      <a href="/documents" class:active={currentPath === '/documents'}>Documents</a>
-      <a href="/search" class:active={currentPath === '/search'}>Search</a>
-      <a href="/collections" class:active={currentPath === '/collections'}>Collections</a>
+      <a 
+        href="/" 
+        style="background: {$page.url.pathname === '/' ? 'rgba(99, 102, 241, 0.3)' : 'transparent'}; color: {$page.url.pathname === '/' ? 'white' : '#a0a0c0'};"
+      >Chat</a>
+      <a 
+        href="/documents" 
+        style="background: {$page.url.pathname === '/documents' ? 'rgba(99, 102, 241, 0.3)' : 'transparent'}; color: {$page.url.pathname === '/documents' ? 'white' : '#a0a0c0'};"
+      >Documents</a>
+      <a 
+        href="/search" 
+        style="background: {$page.url.pathname === '/search' ? 'rgba(99, 102, 241, 0.3)' : 'transparent'}; color: {$page.url.pathname === '/search' ? 'white' : '#a0a0c0'};"
+      >Search</a>
+      <a 
+        href="/collections" 
+        style="background: {$page.url.pathname === '/collections' ? 'rgba(99, 102, 241, 0.3)' : 'transparent'}; color: {$page.url.pathname === '/collections' ? 'white' : '#a0a0c0'};"
+      >Collections</a>
     </nav>
     <h1>RAG Document Search</h1>
   </header>
@@ -44,7 +53,6 @@
   }
 
   nav a {
-    color: #a0a0c0;
     text-decoration: none;
     padding: 0.5rem 1rem;
     border-radius: 4px;
@@ -52,13 +60,8 @@
   }
 
   nav a:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: white;
-  }
-
-  nav a.active {
-    background: rgba(99, 102, 241, 0.3);
-    color: white;
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: white !important;
   }
 
   h1 {

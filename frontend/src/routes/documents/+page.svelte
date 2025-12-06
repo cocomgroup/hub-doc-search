@@ -3,20 +3,11 @@
   import { api, type Document } from '$lib/api';
 
   let documents: Document[] = [];
-  let loading = true;
+  let loading = false;
   let error = '';
 
-  // Tab state - new order: external, file, url
-  let activeTab: 'external' | 'file' | 'url' = 'external';
-
-  // Force reactivity for tabs
-  $: isExternalActive = activeTab === 'external';
-  $: isFileActive = activeTab === 'file';
-  $: isUrlActive = activeTab === 'url';
-
-  function setTab(tab: 'external' | 'file' | 'url') {
-    activeTab = tab;
-  }
+  // Tab state
+  let activeTab = 'external';
 
   // URL upload form
   let documentUrl = '';
@@ -29,7 +20,7 @@
 
   // External sources (OneDrive/SharePoint)
   let msAccessToken = '';
-  let externalSource: 'onedrive' | 'sharepoint' = 'onedrive';
+  let externalSource = 'onedrive';
   let externalFiles: any[] = [];
   let sharePointSites: any[] = [];
   let selectedSiteId = '';
@@ -40,8 +31,8 @@
   // Selected document
   let selectedDoc: Document | null = null;
 
-  onMount(async () => {
-    await loadDocuments();
+  onMount(() => {
+    loadDocuments();
   });
 
   async function loadDocuments() {
@@ -51,6 +42,7 @@
       documents = await api.listDocuments();
     } catch (e) {
       error = e instanceof Error ? e.message : 'Failed to load documents';
+      documents = [];
     } finally {
       loading = false;
     }
@@ -107,10 +99,8 @@
       const response = await fetch(`/api/auth/microsoft?redirect_uri=${encodeURIComponent(redirectUri)}`);
       const data = await response.json();
       
-      // Open OAuth popup
       const popup = window.open(data.auth_url, 'Microsoft Auth', 'width=600,height=700');
       
-      // Listen for callback
       window.addEventListener('message', async (event) => {
         if (event.data.type === 'oauth_callback' && event.data.code) {
           const tokenResponse = await fetch('/api/auth/microsoft/callback', {
@@ -257,42 +247,58 @@
   <div class="upload-section card">
     <h2>Add Document</h2>
     
+    <!-- Tabs -->
     <div class="tabs">
       <button 
         type="button"
         class="tab-btn"
-        class:tab-active={activeTab === 'external'}
-        on:click={() => setTab('external')}
+        style="background-color: {activeTab === 'external' ? '#6366f1' : 'transparent'}; color: {activeTab === 'external' ? 'white' : '#a0a0c0'};"
+        on:click={() => { activeTab = 'external'; }}
       >
         ☁️ OneDrive / SharePoint
       </button>
       <button 
         type="button"
         class="tab-btn"
-        class:tab-active={activeTab === 'file'}
-        on:click={() => setTab('file')}
+        style="background-color: {activeTab === 'file' ? '#6366f1' : 'transparent'}; color: {activeTab === 'file' ? 'white' : '#a0a0c0'};"
+        on:click={() => { activeTab = 'file'; }}
       >
         📄 Upload File
       </button>
       <button 
         type="button"
         class="tab-btn"
-        class:tab-active={activeTab === 'url'}
-        on:click={() => setTab('url')}
+        style="background-color: {activeTab === 'url' ? '#6366f1' : 'transparent'}; color: {activeTab === 'url' ? 'white' : '#a0a0c0'};"
+        on:click={() => { activeTab = 'url'; }}
       >
         🔗 Upload from URL
       </button>
     </div>
 
+    <!-- External Tab Content -->
     {#if activeTab === 'external'}
       <div class="form">
         <div class="source-selector">
-          <label>
-            <input type="radio" bind:group={externalSource} value="onedrive" />
+          <label class="radio-label">
+            <input 
+              type="radio" 
+              name="externalSource" 
+              value="onedrive" 
+              checked={externalSource === 'onedrive'}
+              on:change={() => { externalSource = 'onedrive'; }}
+            />
+            <span class="radio-circle"></span>
             OneDrive
           </label>
-          <label>
-            <input type="radio" bind:group={externalSource} value="sharepoint" />
+          <label class="radio-label">
+            <input 
+              type="radio" 
+              name="externalSource" 
+              value="sharepoint" 
+              checked={externalSource === 'sharepoint'}
+              on:change={() => { externalSource = 'sharepoint'; }}
+            />
+            <span class="radio-circle"></span>
             SharePoint
           </label>
         </div>
@@ -368,7 +374,10 @@
           <div class="error">{uploadError}</div>
         {/if}
       </div>
-    {:else if activeTab === 'file'}
+    {/if}
+
+    <!-- File Upload Tab Content -->
+    {#if activeTab === 'file'}
       <div class="form">
         <div class="file-upload-area">
           <input
@@ -397,7 +406,10 @@
           {uploading ? 'Uploading...' : 'Upload File'}
         </button>
       </div>
-    {:else if activeTab === 'url'}
+    {/if}
+
+    <!-- URL Tab Content -->
+    {#if activeTab === 'url'}
       <div class="form">
         <input
           type="url"
@@ -418,7 +430,9 @@
         </button>
       </div>
     {/if}
-  </div> <div class="documents-section">
+  </div>
+
+  <div class="documents-section">
     <h2>Your Documents ({documents.length})</h2>
 
     {#if loading}
@@ -492,10 +506,8 @@
   }
 
   .tab-btn {
-    background: transparent;
     border: none;
     padding: 0.5rem 1rem;
-    color: var(--text-secondary);
     cursor: pointer;
     border-radius: 4px 4px 0 0;
     font-size: 0.875rem;
@@ -503,19 +515,32 @@
   }
 
   .tab-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--text-primary);
-  }
-
-  .tab-btn.tab-active {
-    background: #6366f1;
-    color: white;
+    opacity: 0.8;
   }
 
   .form {
     display: flex;
     flex-direction: column;
     gap: 1rem;
+  }
+
+  .source-selector {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  .radio-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+
+  .radio-label input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #6366f1;
   }
 
   .file-upload-area {
@@ -538,18 +563,6 @@
     margin: 0.5rem 0 0;
     color: var(--text-secondary);
     font-size: 0.875rem;
-  }
-
-  .source-selector {
-    display: flex;
-    gap: 1.5rem;
-  }
-
-  .source-selector label {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    cursor: pointer;
   }
 
   .connected-status {

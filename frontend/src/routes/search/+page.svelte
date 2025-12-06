@@ -102,7 +102,7 @@
                   <div
                     class="similarity-fill"
                     style="width: {result.similarity * 100}%"
-                  />
+                  ></div>
                   <span class="similarity-value">
                     {(result.similarity * 100).toFixed(1)}%
                   </span>

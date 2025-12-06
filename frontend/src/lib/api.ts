@@ -1,6 +1,7 @@
-// In production, API calls go through the same origin (ALB routes /api to backend)
-// In development, Vite proxies /api to localhost:8080
-const API_BASE = '/api';
+// Use full URL in development, relative in production
+const API_BASE = typeof window !== 'undefined' && window.location.port === '5173' 
+  ? 'http://localhost:8080/api' 
+  : '/api';
 
 export interface Document {
   id: string;
@@ -44,26 +45,41 @@ export interface ChatResponse {
 }
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options?.headers,
-    },
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ error: 'Request failed' }));
-    throw new Error(error.error || `HTTP ${response.status}`);
+  try {
+    const response = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      signal: controller.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers,
+      },
+    });
+
+    clearTimeout(timeoutId);
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: 'Request failed' }));
+      throw new Error(error.error || `HTTP ${response.status}`);
+    }
+
+    return response.json();
+  } catch (e) {
+    clearTimeout(timeoutId);
+    if (e instanceof Error && e.name === 'AbortError') {
+      throw new Error('Request timeout - backend may not be running');
+    }
+    throw e;
   }
-
-  return response.json();
 }
 
 export const api = {
   // Documents
   async listDocuments(limit = 20, offset = 0): Promise<Document[]> {
-    return request(`/documents?limit=${limit}&offset=${offset}`);
+    const result = await request<Document[] | null>(`/documents?limit=${limit}&offset=${offset}`);
+    return result || [];
   },
 
   async getDocument(id: string): Promise<Document> {
@@ -119,7 +135,8 @@ export const api = {
 
   // Collections
   async listCollections(): Promise<Collection[]> {
-    return request('/collections');
+    const result = await request<Collection[] | null>('/collections');
+    return result || [];
   },
 
   async getCollection(id: string): Promise<Collection> {

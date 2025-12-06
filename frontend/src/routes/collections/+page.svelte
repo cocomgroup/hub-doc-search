@@ -3,7 +3,7 @@
   import { api, type Collection, type Document } from '$lib/api';
 
   let collections: Collection[] = [];
-  let loading = true;
+  let loading = false;
   let error = '';
 
   // New collection form
@@ -17,8 +17,8 @@
   let collectionDocuments: Document[] = [];
   let loadingDocs = false;
 
-  onMount(async () => {
-    await loadCollections();
+  onMount(() => {
+    loadCollections();
   });
 
   async function loadCollections() {
@@ -28,6 +28,7 @@
       collections = await api.listCollections();
     } catch (e) {
       error = e instanceof Error ? e.message : 'Failed to load collections';
+      collections = [];
     } finally {
       loading = false;
     }
@@ -121,7 +122,7 @@
           placeholder="Description (optional)"
           disabled={creating}
           rows="3"
-        />
+        ></textarea>
         <button
           class="primary"
           on:click={createCollection}
